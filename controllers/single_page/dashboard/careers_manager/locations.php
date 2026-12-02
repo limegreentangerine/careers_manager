@@ -7,7 +7,6 @@ use MapboxKit\Api\Mapbox;
 use CareersManager\Entity\Location;
 use Concrete\Core\Filesystem\Element;
 use Concrete\Core\Filesystem\ElementManager;
-use Concrete\Core\Error\UserMessageException;
 use Concrete\Core\Http\ResponseFactoryInterface;
 use Concrete\Core\Page\Controller\DashboardPageController;
 use Concrete\Package\CareersManager\Controller\Search\Location\Locations as SearchController;
@@ -71,21 +70,31 @@ class Locations extends DashboardPageController
         $this->addHeaderItem($html->css('form.css', 'careers_manager'));
     }
 
-    protected function calculateLocation(Location &$entity, string $address)
+    /**
+     * Geocodes the address onto the entity. If no location can be found,
+     * the coordinates are left blank so the location can still be saved.
+     */
+    protected function calculateLocation(Location &$entity, string $address): void
     {
+        // Clear any existing coordinates so a changed address never keeps stale values
+        $entity->setLongitude(null);
+        $entity->setLatitude(null);
+
         $mapbox = new Mapbox();
         $res = $mapbox->getLocationDetails($address);
+
+        // Mapbox returns null when no confident match was found for the address
+        if ($res === null) {
+            return;
+        }
+
         $response = json_decode($res->getContent());
-
-        if ((property_exists($response, 'success') && property_exists($response, 'error')) && $response->success === false) {
-            $error = json_decode($response->error);
-            throw new UserMessageException($error->message, $response->code);
+        if (!is_object($response) || !property_exists($response, 'center')) {
+            return;
         }
 
-        if (property_exists($response, 'center')) {
-            $entity->setLongitude($response->center[0]);
-            $entity->setLatitude($response->center[1]);
-        }
+        $entity->setLongitude((string) $response->center[0]);
+        $entity->setLatitude((string) $response->center[1]);
     }
 
     public function on_start()
