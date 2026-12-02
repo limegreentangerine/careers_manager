@@ -37,14 +37,14 @@ class Location extends BaseEntity
     protected string $address;
 
     /**
-     * @ORM\Column(type="decimal", precision=10, scale=8, nullable=false)
+     * @ORM\Column(type="decimal", precision=10, scale=8, nullable=true)
      */
-    protected string $latitude;
+    protected ?string $latitude = null;
 
     /**
-     * @ORM\Column(type="decimal", precision=10, scale=8, nullable=false)
+     * @ORM\Column(type="decimal", precision=10, scale=8, nullable=true)
      */
-    protected string $longitude;
+    protected ?string $longitude = null;
 
     /**
      * @var Collection<int, Job>
@@ -192,7 +192,7 @@ class Location extends BaseEntity
     /**
      * Get the value of latitude
      */
-    public function getLatitude(): string
+    public function getLatitude(): ?string
     {
         return $this->latitude;
     }
@@ -202,7 +202,7 @@ class Location extends BaseEntity
      *
      * @return self
      */
-    public function setLatitude(string $latitude)
+    public function setLatitude(?string $latitude)
     {
         $this->latitude = $latitude;
 
@@ -212,7 +212,7 @@ class Location extends BaseEntity
     /**
      * Get the value of longitude
      */
-    public function getLongitude(): string
+    public function getLongitude(): ?string
     {
         return $this->longitude;
     }
@@ -222,7 +222,7 @@ class Location extends BaseEntity
      *
      * @return self
      */
-    public function setLongitude(string $longitude)
+    public function setLongitude(?string $longitude)
     {
         $this->longitude = $longitude;
 
